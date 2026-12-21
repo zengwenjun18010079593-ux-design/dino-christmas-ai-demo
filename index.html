@@ -380,7 +380,8 @@ function screenTrim(name){
 function homeVip(){
  push();move(849-HOME_RIGHT_SHIFT,35);shade(8,2,'#9b410d26')
  rect(-45,-23,90,46,23,grad(-42,-23,42,23,'#fff8df','#fff1c8','#f4d28a'),'#fffdf3',1)
- icon(8,-21,0,27)
+ // Center the icon-text group and keep a 6px visual gap at 1x.
+ icon(8,-18,0,27)
  txt('VIP',16,0,16,'#7d421d',900)
  pop()
 }
