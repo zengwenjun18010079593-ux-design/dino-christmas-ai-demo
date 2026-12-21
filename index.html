@@ -897,7 +897,13 @@ function lessonContent(i){
 }
 const lessonStyle={height:222,small:101,x:321,side:108,top:193,sy:166,ribbon:false,plate:.98}
 function courses(age){
- background();if(lessonStyle.ribbon){push();move(0,-12);let f=grad(0,0,922,0,'#000','#0000');draw('ornament',0,0,.7);pop();}screenTrim('courseUI');tabIcons(1);txt('Ages 6–9  ·  Listen  •  Say  •  Play',461,56,12.2,'#5575b7',800);
+ background();if(lessonStyle.ribbon){push();move(0,-12);let f=grad(0,0,922,0,'#000','#0000');draw('ornament',0,0,.7);pop();}screenTrim('courseUI');
+ // Restore the required All Lessons entry after the course artwork crop.
+ buttonShell('All Lessons',721.5,35,141,49,k=>{
+  push();move(-49,0);rect(-6,-6,5,5,1,k.text);rect(2,-6,5,5,1,k.text);rect(-6,2,5,5,1,k.text);rect(2,2,5,5,1,k.text);pop();
+  softText('All Lessons',13,12.2,k.text,101)
+ });
+ tabIcons(1);txt('Ages 6–9  ·  Listen  •  Say  •  Play',461,56,12.2,'#5575b7',800);
  const {height:H,small:S,x:X,side:D,top:Y,sy:Sy}=lessonStyle
  const dragging=drag?.sliding, u=reduce?1:clamp((t-slid)/.53);
  if(!dragging)pos=mix(from,slot,sm(u))
