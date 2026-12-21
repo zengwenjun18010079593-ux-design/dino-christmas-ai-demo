@@ -367,7 +367,7 @@ function screenTrim(name){
   c.drawImage(A[name],0,0,1844,661,0,0,922,330.5);pop()
   push();c.beginPath();c.rect(745-HOME_RIGHT_SHIFT,0,922-(745-HOME_RIGHT_SHIFT),330.5);c.clip();
   // Anchor the rail cards to the same right edge as the VIP pill.
-  c.drawImage(A[name],1490,0,354,661,789-HOME_RIGHT_SHIFT,0,177,330.5);pop()
+  c.drawImage(A[name],1490,0,354,661,825-HOME_RIGHT_SHIFT,0,177,330.5);pop()
  }else c.drawImage(A[name],0,0,1844,661,0,0,922,330.5)
  if(name==='courseUI'){
   // The top controls keep a compact 12px visual gap at the mobile 1x scale.
@@ -878,7 +878,7 @@ function homeScreen(age){
  if(a<2.11)return
  if(!talk&&a>2.8)hit('Dino and gift',airStyle.x,210,239,295,()=>{if(ok)goto('box');else sound('greet')})
  if(a>=rideEnd&&intro&&!reduce)hit('Replay arrival',91,246,62,209,replayArrival)
- ;['Stories','FM','Word Games'].forEach((label,i)=>hit(label,872-HOME_RIGHT_SHIFT,112+i*86,104,78,()=>openModal(['story','fm','game'][i])))
+ ;['Stories','FM','Word Games'].forEach((label,i)=>hit(label,908-HOME_RIGHT_SHIFT,112+i*86,104,78,()=>openModal(['story','fm','game'][i])))
  tabs(461,-HOME_RIGHT_SHIFT)
 }
 
