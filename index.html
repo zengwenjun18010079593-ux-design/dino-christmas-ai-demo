@@ -952,7 +952,7 @@ function courses(age){
  tabs(461)
 }
 function all(){
- txt('All Lessons',461,87,27);txt('Ages 6–9  ·  Short speaking missions',461,111,12.2,'#5575b7',800)
+ txt('All Lessons',461,87,27)
  for(let i=0;i<4;i++){
  let x=236+i*150,y=226,sel=i===slot,p=L[i],s=spring(t-mt-.042*i,.4);
  push();move(x,y+15*(1-s));shade(14,4);rect(-68,-99,136,208,23,sel?'#cedeff':'#deebfc');c.shadowColor='transparent';rect(-68,-102,136,208,23,grad(0,-100,0,108,'#e7f2ff','#ffffff','#f0f6ff'),sel?'#7291fe':'white',sel?2:1.3);
