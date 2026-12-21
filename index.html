@@ -287,13 +287,14 @@ function buttonShell(id,x,y,w,h,body,secondary=false,wrongState=false){
 }
 function warmGiftIcon(x,y,r){
  push();move(x,y);size(r/70);shade(5,2,'#9b410d4a')
- // The CTA uses the same rectangular yellow gift language as the present in
- // Dino's hands. The earlier star box belonged to the navigation icon family.
+ // Match the yellow star gift Dino holds. Keep the CTA icon rectangular and
+ // use the same red ribbon, bow and cyan star accent as the hero gift.
  rect(-28,-21,56,43,9,grad(-24,-20,22,22,'#fff08c','#ffc43d','#f69a1e'),'#e97916',.8)
  rect(-29,-25,58,12,5,grad(-22,-25,20,-12,'#fff7a4','#ffd254','#ffab21'),'#e97916',.8)
  rect(-6,-26,12,48,3,'#ef4e4c')
  rect(-29,-7,58,9,3,'#f05a50')
- path('M0 -21C-12 -35 -26 -29 -22 -19C-19 -12 -8 -14 0 -7C8 -14 19 -12 22 -19C26 -29 12 -35 0 -21Z',grad(-20,-31,20,-9,'#ffb3a0','#ef4e4c','#c82d42'),'#c82d42',.65)
+ path('M0 -20C-10 -31 -25 -29 -24 -20C-23 -11 -10 -10 0 -14Z',grad(-21,-27,-2,-10,'#ffb3a0','#ef4e4c','#c82d42'),'#c82d42',.65)
+ path('M0 -20C10 -31 25 -29 24 -20C23 -11 10 -10 0 -14Z',grad(2,-27,21,-10,'#ffb3a0','#ef4e4c','#c82d42'),'#c82d42',.65)
  path(starPath(0,8,6),'#65e2ec','#1a9db7',.7)
  pop()
 }
