@@ -110,9 +110,6 @@ function fitCanvas(){
  frameStep=1/(mobile?45:60);
 }
 const PI=Math.PI,TAU=2*PI,A={},sounds={},log=[],M=DATA.music,L=DATA.lessons,ink='#182f62',blue='#3a59d6';
-// Keep the right rail aligned to the canvas edge. Internal padding is handled
-// by each card and by the VIP crown treatment, not by shifting the whole rail.
-const HOME_RIGHT_SHIFT=0;
 const clamp=(v,l=0,h=1)=>Math.min(h,Math.max(l,v)),mix=(a,b,t)=>a+(b-a)*t,sm=(v,a=0,b=1)=>{let t=clamp((v-a)/(b-a));return t*t*(3-2*t)},bell=(v,a,b)=>Math.sin(PI*clamp((v-a)/(b-a))),spring=(v,d=.5)=>{let t=clamp(v/d);return reduce||t>=1?1:1-Math.exp(-6.3*t)*Math.cos(8.7*t)},tween=(v,a,b)=>reduce?1:sm(v,a,b);
 const canvasClock=()=>performance.now()/1000;
 let origin=canvasClock(),t=0,mode='home',entered=film?-.68:0,slot=2,pos=2,from=2,slid=-10,landed=-10,drag=null,press=null,home='intro',hAt=0,miss=-10,wrong=-1,ex=-1,pass=false,began=-10,done=0,story=0,fm=2,modal='',mt=0,quest=0,celebrated=false,speak='',said=-50,track=null,voiceUntil=-1,sequence=[],actions=[],keySig='',tick=-1,stamp=-100;
@@ -359,16 +356,7 @@ function openAction(){
 
 // Keep the header and the three story controls. Render the dock as live targets.
 function screenTrim(name){
- if(name==='homeCardUI'){
-  // Keep the Home right rail inside a visible safe area. The source artwork is
-  // transparent, so crop away the original right rail and redraw the same crop
-  // 24 design units inward without changing its scale or visual treatment.
-  push();c.beginPath();c.rect(0,0,745-HOME_RIGHT_SHIFT,330.5);c.clip();
-  c.drawImage(A[name],0,0,1844,661,0,0,922,330.5);pop()
-  push();c.beginPath();c.rect(745-HOME_RIGHT_SHIFT,0,922-(745-HOME_RIGHT_SHIFT),330.5);c.clip();
-  // Anchor the rail cards to the same right edge as the VIP pill.
-  c.drawImage(A[name],1490,0,354,661,825-HOME_RIGHT_SHIFT,0,177,330.5);pop()
- }else c.drawImage(A[name],0,0,1844,661,0,0,922,330.5)
+ c.drawImage(A[name],0,0,1844,661,0,0,922,330.5)
  if(name==='courseUI'){
   // The top controls keep a compact 12px visual gap at the mobile 1x scale.
   // Repaint the transparent union from the live background, then shift only
@@ -377,15 +365,6 @@ function screenTrim(name){
   c.drawImage(A[name],1260,0,340,190,640.5,0,170,95)
  }
  miaPortrait(49.75,35,17,true)
- if(name==='homeCardUI')homeVip()
-}
-function homeVip(){
- push();move(849-HOME_RIGHT_SHIFT,35);shade(8,2,'#9b410d26')
- rect(-45,-23,90,46,23,grad(-42,-23,42,23,'#fff8df','#fff1c8','#f4d28a'),'#fffdf3',1)
- // Center the icon-text group and keep a 6px visual gap at 1x.
- icon(8,-18,0,27)
- txt('VIP',16,0,16,'#7d421d',900)
- pop()
 }
 const dockLabels=['Home','Courses','Books','Explore','Games']
 function tabIcons(active,appear=1){
@@ -878,8 +857,8 @@ function homeScreen(age){
  if(a<2.11)return
  if(!talk&&a>2.8)hit('Dino and gift',airStyle.x,210,239,295,()=>{if(ok)goto('box');else sound('greet')})
  if(a>=rideEnd&&intro&&!reduce)hit('Replay arrival',91,246,62,209,replayArrival)
- ;['Stories','FM','Word Games'].forEach((label,i)=>hit(label,908-HOME_RIGHT_SHIFT,112+i*86,104,78,()=>openModal(['story','fm','game'][i])))
- tabs(461,-HOME_RIGHT_SHIFT)
+ ;['Stories','FM','Word Games'].forEach((label,i)=>hit(label,828,112+i*86,104,78,()=>openModal(['story','fm','game'][i])))
+ tabs(461)
 }
 
 // Each metadata field, word and action has its own vertical rhythm.
