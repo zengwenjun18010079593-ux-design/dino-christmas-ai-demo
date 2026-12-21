@@ -526,7 +526,7 @@ function globe(i,x,y,h,F=0,age=t-landed,clock=t){
  snow(i,dt,F,age);glassRim(i,wh,cy,r,dt,force,F)
  if(!reduce){glimmer(116,109,dt,i*.73,15);glimmer(488,88,dt,i*.73+1.27,11);glimmer(559,289,dt,i*.73+.6,10)}
  pop();baseAudio(i,F,live,dt);pop()
- if(F>.16){const g=globePlayGeometry(x,y,h);crystalPlayButton(g.x,g.y,g.r,live)}
+ const g=globePlayGeometry(x,y,h);crystalPlayButton(g.x,g.y,g.r,live)
 }
 
 
