@@ -295,9 +295,10 @@ function warmGiftIcon(x,y,r){
  rect(-29,-25,58,12,5,grad(-22,-25,20,-12,'#fff7a4','#ffd254','#ffab21'),'#e97916',.8)
  rect(-6,-26,12,48,3,'#ef4e4c')
  rect(-29,-7,58,9,3,'#f05a50')
- path('M0 -20C-10 -31 -25 -29 -24 -20C-23 -11 -10 -10 0 -14Z',grad(-21,-27,-2,-10,'#ffb3a0','#ef4e4c','#c82d42'),'#c82d42',.65)
- path('M0 -20C10 -31 25 -29 24 -20C23 -11 10 -10 0 -14Z',grad(2,-27,21,-10,'#ffb3a0','#ef4e4c','#c82d42'),'#c82d42',.65)
- path(starPath(0,8,6),'#65e2ec','#1a9db7',.7)
+ path('M0 -18C-10 -29 -25 -28 -24 -18C-23 -9 -10 -8 0 -13Z',grad(-21,-25,-2,-9,'#ffb3a0','#ef4e4c','#c82d42'),'#c82d42',.65)
+ path('M0 -18C10 -29 25 -28 24 -18C23 -9 10 -8 0 -13Z',grad(2,-25,21,-9,'#ffb3a0','#ef4e4c','#c82d42'),'#c82d42',.65)
+ circle(0,-14,6,'#ef4e4c','#c82d42',.6)
+ path(starPath(0,-14,3.8),'#65e2ec','#1a9db7',.65)
  pop()
 }
 function goGlyph(x,y,f,again=false){
@@ -986,7 +987,9 @@ function giftScreen(age){
    push();move(461,214+100*(1-z));c.rotate((z-1)*.09-.048);size(.81*(.7+.3*z));draw('keepsake',0,0,1,1,252,218);
    push();rect(-215,-182,430,316,10,'#fff');c.clip();c.drawImage(A.photo,-215,-182,430,323);pop()
    txt('Merry Christmas!',-30,163,26,ink);enamelHeart(118,164,.56,-.11);pop()
-   push();move(461,38);shade(8,2,'#3261a52a');rect(-150,-17,300,34,17,'#f8fdffed','#ffffff',.9);txt('You did it, Mia!',-18,0,13.2,blue,900,'center',190);enamelHeart(112,0,.32,-.08);pop()
+   // Keep the emotional completion message above the keepsake card so it
+   // never covers the photo edge on the success state.
+   push();move(461,18);shade(8,2,'#3261a52a');rect(-150,-17,300,34,17,'#f8fdffed','#ffffff',.9);txt('You did it, Mia!',-18,0,13.2,blue,900,'center',190);enamelHeart(112,0,.32,-.08);pop()
    txt('Words learned · friend · red · wish',461,385,12.2,'#48679e',800)
    if(!reduce){confetti(age-.25,461,184,31);push();fade(1-sm(age,0,.31));rect(0,0,922,427,0,'white');pop()}
    cross(()=>goto('home'));hit('Back home',461,211,377,348,()=>goto('home'))
