@@ -110,7 +110,9 @@ function fitCanvas(){
  frameStep=1/(mobile?45:60);
 }
 const PI=Math.PI,TAU=2*PI,A={},sounds={},log=[],M=DATA.music,L=DATA.lessons,ink='#182f62',blue='#3a59d6';
-const HOME_RIGHT_SHIFT=24;
+// Keep the right rail aligned to the canvas edge. Internal padding is handled
+// by each card and by the VIP crown treatment, not by shifting the whole rail.
+const HOME_RIGHT_SHIFT=0;
 const clamp=(v,l=0,h=1)=>Math.min(h,Math.max(l,v)),mix=(a,b,t)=>a+(b-a)*t,sm=(v,a=0,b=1)=>{let t=clamp((v-a)/(b-a));return t*t*(3-2*t)},bell=(v,a,b)=>Math.sin(PI*clamp((v-a)/(b-a))),spring=(v,d=.5)=>{let t=clamp(v/d);return reduce||t>=1?1:1-Math.exp(-6.3*t)*Math.cos(8.7*t)},tween=(v,a,b)=>reduce?1:sm(v,a,b);
 const canvasClock=()=>performance.now()/1000;
 let origin=canvasClock(),t=0,mode='home',entered=film?-.68:0,slot=2,pos=2,from=2,slid=-10,landed=-10,drag=null,press=null,home='intro',hAt=0,miss=-10,wrong=-1,ex=-1,pass=false,began=-10,done=0,story=0,fm=2,modal='',mt=0,quest=0,celebrated=false,speak='',said=-50,track=null,voiceUntil=-1,sequence=[],actions=[],keySig='',tick=-1,stamp=-100;
@@ -337,8 +339,9 @@ function questChip(x,y,complete=0){
  rect(-w/2,-14,w,28,14,grad(-w/2,-14,w/2,14,'#f8fdff','#e6f4ff'),'#ffffff',1);
  circle(-w/2+17,0,4,'#ffb42c');
  txt('Christmas Quest',-w/2+29,0,11.5,'#3f5ea9',900,'left',112);
- for(let i=0;i<3;i++)circle(w/2-39+i*12,0,3.8,i<complete?'#22bca2':'#c6d9f6');
- txt(complete+'/3',w/2-4,0,11.2,'#3f5ea9',900,'right',24);pop()
+ // Keep all three mission dots visible before the completion count.
+ for(let i=0;i<3;i++)circle(w/2-51+i*12,0,3.8,i<complete?'#22bca2':'#c6d9f6');
+ txt(complete+'/3',w/2-2,0,11.2,'#3f5ea9',900,'right',24);pop()
 }
 function courseAction(i){
  let word=i<2?'Review':i===2?'Continue':'Start'
