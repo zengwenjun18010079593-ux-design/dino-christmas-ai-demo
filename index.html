@@ -112,7 +112,7 @@ function fitCanvas(){
 const PI=Math.PI,TAU=2*PI,A={},sounds={},log=[],M=DATA.music,L=DATA.lessons,ink='#182f62',blue='#3a59d6';
 const clamp=(v,l=0,h=1)=>Math.min(h,Math.max(l,v)),mix=(a,b,t)=>a+(b-a)*t,sm=(v,a=0,b=1)=>{let t=clamp((v-a)/(b-a));return t*t*(3-2*t)},bell=(v,a,b)=>Math.sin(PI*clamp((v-a)/(b-a))),spring=(v,d=.5)=>{let t=clamp(v/d);return reduce||t>=1?1:1-Math.exp(-6.3*t)*Math.cos(8.7*t)},tween=(v,a,b)=>reduce?1:sm(v,a,b);
 const canvasClock=()=>performance.now()/1000;
-let origin=canvasClock(),t=0,mode='home',entered=film?-.68:0,slot=2,pos=2,from=2,slid=-10,landed=-10,drag=null,press=null,home='intro',hAt=0,miss=-10,wrong=-1,ex=-1,pass=false,began=-10,done=0,story=0,fm=2,modal='',mt=0,quest=0,celebrated=false,speak='',said=-50,track=null,voiceUntil=-1,sequence=[],actions=[],keySig='',tick=-1,stamp=-100;
+let origin=canvasClock(),t=0,mode='home',entered=film?-.68:0,slot=2,pos=2,from=2,slid=-10,landed=-10,drag=null,press=null,home='intro',hAt=0,miss=-10,wrong=-1,ex=-1,pass=false,began=-10,done=0,courseComplete=[true,true,false,false],story=0,fm=2,modal='',mt=0,quest=0,celebrated=false,speak='',said=-50,track=null,voiceUntil=-1,sequence=[],actions=[],keySig='',tick=-1,stamp=-100;
 const push=()=>c.save(),pop=()=>c.restore(),move=(x,y)=>c.translate(x,y),size=(a,b=a)=>c.scale(a,b),fade=x=>c.globalAlpha*=clamp(x),circle=(x,y,r,f)=>{if(r<=0)return;c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()},rect=(x,y,w,h,r,f,stroke='',sw=1)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke()}};
 function grad(x,y,x2,y2,...cols){let v=c.createLinearGradient(x,y,x2,y2);cols.forEach((s,i)=>v.addColorStop(i/(cols.length-1),s));return v}
 function path(d,fill,stroke='',w=1){let p=typeof d=='string'?new Path2D(d):d;if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke(p)}}
@@ -136,6 +136,17 @@ function sound(name,delay=0){
  if(speech)track=a;
  a.currentTime=0; a.volume=speech?.91:.84;
  a.play().catch(()=>{if(speech&&track===a)voiceUntil=-1})
+}
+let errorAudio;
+function errorTone(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  errorAudio ||= new AC();if(errorAudio.state==='suspended')errorAudio.resume();
+  const now=errorAudio.currentTime,o=errorAudio.createOscillator(),g=errorAudio.createGain();
+  o.type='sine';o.frequency.setValueAtTime(230,now);o.frequency.exponentialRampToValueAtTime(165,now+.14);
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.075,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.2);
+  o.connect(g);g.connect(errorAudio.destination);o.start(now);o.stop(now+.21);
+ }catch(_){/* AudioContext may be unavailable in a restricted preview. */}
 }
 function silence(){if(track)track.pause();if(film)for(let j=log.length-1;j>=0;j--){let a=log[j];if(M[a.name]){if(!a.stop)a.stop=t;break}}track=null;voiceUntil=-1;speak=''}
 const playing=key=>speak===key&&t<voiceUntil,energy=(n=0)=>t<voiceUntil?Math.max(.03,...[-1,0,1].map(f=>(M[speak]?.env[Math.round((t-said)*50)+n+f]||0)/100)):0;
@@ -325,21 +336,24 @@ function talkAction(ok,talk){
   draw('cta1',0,0,1,1,160,50);wave(-101,0,22,'#95fffc',5.15,3.38,true);return
  }
  buttonShell(name,0,0,241,56,k=>{
-  push();shade(7,2.1,'#9b410d4a');if(ok)warmGiftIcon(-86,-5,70);else icon(6,-86,-5,72);pop()
-  softText(name,9,ok?21:20.5,k.text,154)
-  if(ok)path('M86 -6L93 0L86 6','',k.text,3.15)
-  else wave(91,0,22,k.wave,5.15,3.38,false)
+  if(!ok){push();shade(7,2.1,'#9b410d4a');icon(6,-86,-5,72);pop()}
+  softText(name,ok?0:9,ok?21:20.5,k.text,ok?210:154)
+  if(!ok)wave(91,0,22,k.wave,5.15,3.38,false)
  })
 }
 function questChip(x,y,complete=0){
- const w=178;
+ const leftPad=13,rightPad=13,dotGap=12,dotR=3.8,groupGap=9;
+ c.font='900 11.5px Nunito, sans-serif';const titleW=c.measureText('Christmas Quest').width;
+ c.font='900 11.2px Nunito, sans-serif';const countW=Math.max(22,c.measureText(complete+'/3').width+2);
+ const w=Math.ceil(leftPad+4+12+titleW+groupGap+dotR*2+dotGap*2+groupGap+countW+rightPad);
+ const left=-w/2, dotCenter=left+leftPad+4, titleX=dotCenter+12;
+ const dotsStart=titleX+titleW+groupGap+dotR, countRight=w/2-rightPad;
  push();move(x,y);shade(8,2,'#3261a52a');
  rect(-w/2,-14,w,28,14,grad(-w/2,-14,w/2,14,'#f8fdff','#e6f4ff'),'#ffffff',1);
- circle(-w/2+17,0,4,'#ffb42c');
- txt('Christmas Quest',-w/2+29,0,11.5,'#3f5ea9',900,'left',112);
- // Keep all three mission dots visible before the completion count.
- for(let i=0;i<3;i++)circle(w/2-51+i*12,0,3.8,i<complete?'#22bca2':'#c6d9f6');
- txt(complete+'/3',w/2-2,0,11.2,'#3f5ea9',900,'right',24);pop()
+ circle(dotCenter,0,4,'#ffb42c');
+ txt('Christmas Quest',titleX,0,11.5,'#3f5ea9',900,'left',titleW+1);
+ for(let i=0;i<3;i++)circle(dotsStart+i*dotGap,0,dotR,i<complete?'#22bca2':'#c6d9f6');
+ txt(complete+'/3',countRight,0,11.2,'#3f5ea9',900,'right',countW);pop()
 }
 function courseAction(i){
  let word=i<2?'Review':i===2?'Continue':'Start'
@@ -357,13 +371,6 @@ function openAction(){
 // Keep the header and the three story controls. Render the dock as live targets.
 function screenTrim(name){
  c.drawImage(A[name],0,0,1844,661,0,0,922,330.5)
- if(name==='courseUI'){
-  // The top controls keep a compact 12px visual gap at the mobile 1x scale.
-  // Repaint the transparent union from the live background, then shift only
-  // the All Lessons crop toward VIP without touching the rest of the header.
-  push();c.beginPath();c.rect(630,0,186,78);c.clip();background();pop()
-  c.drawImage(A[name],1260,0,340,190,640.5,0,170,95)
- }
  miaPortrait(49.75,35,17,true)
 }
 const dockLabels=['Home','Courses','Books','Explore','Games']
@@ -487,6 +494,10 @@ function baseAudio(i,F,alive,dt){
  rect(k*13.8-3.1,-h/2,6.2,h,3.1,grad(0,-h/2,0,h/2,'#a1ffff','#32f8ff','#13d3ff'))
  }pop()
 }
+function globePlayGeometry(x,y,h){
+ const r=Math.max(16,Math.min(27,h*.125));
+ return {x:x+h*.36,y:y+h*.37,r}
+}
 function globe(i,x,y,h,F=0,age=t-landed,clock=t){
  let p=A['orb'+i],wh=p.width/2,k=h/(p.width-12),big=i>1,cy=big?276:271,r=big?269:263,live=playing('s'+i);
  draw('reflection',x,y+h*.478,1,.727*h/265,169,30)
@@ -515,6 +526,7 @@ function globe(i,x,y,h,F=0,age=t-landed,clock=t){
  snow(i,dt,F,age);glassRim(i,wh,cy,r,dt,force,F)
  if(!reduce){glimmer(116,109,dt,i*.73,15);glimmer(488,88,dt,i*.73+1.27,11);glimmer(559,289,dt,i*.73+.6,10)}
  pop();baseAudio(i,F,live,dt);pop()
+ if(F>.16){const g=globePlayGeometry(x,y,h);crystalPlayButton(g.x,g.y,g.r,live)}
 }
 
 
@@ -775,7 +787,7 @@ function bow(x,y,k,s=1){
  rect(-7,-8,14,16,6,grad(-6,-8,7,9,...shades));pop()
 }
 function answer(k){
- if(k!==0){wrong=k;miss=t;sound('tap');return}
+ if(k!==0){wrong=k;miss=t;sound('tap');errorTone();return}
  home='heard';hAt=t;wrong=-1;sequence=[];silence();sound('child',.07);
  after(1.63,()=>{home='reply';hAt=t;sound('answer',.04)})
 }
@@ -867,9 +879,10 @@ const lessonCopy={left:450,width:244,header:104,title:139,vocab:169,audio:208,ac
 function lessonContent(i){
  const l=L[i],{left:x,width:w,header:h,title:y,vocab:k,audio:b}=lessonCopy
  const muted='#51688d',accent='#4566ce',play=playing('s'+i),voice=t-said
+ const state=courseComplete[i]?'Completed':l.state
  txt('Lesson '+l.num+'   ·   10 min',x,h,13.2,muted,800,'left')
- txt(l.state,x+w-1,h,13.2,muted,800,'right')
- const ring=x+w-c.measureText(l.state).width-14
+ txt(state,x+w-1,h,13.2,muted,800,'right')
+ const ring=x+w-c.measureText(state).width-14
  push();move(ring,h+.5)
  if(i<2)path('M-4 -.2L-1.6 2.7L4.6 -3.2','',muted,2)
  else if(i===2){circle(0,0,5.1,'#d7e2f5');circle(0,0,3.35,'#fff')
@@ -898,11 +911,6 @@ function lessonContent(i){
 const lessonStyle={height:222,small:101,x:321,side:108,top:193,sy:166,ribbon:false,plate:.98}
 function courses(age){
  background();if(lessonStyle.ribbon){push();move(0,-12);let f=grad(0,0,922,0,'#000','#0000');draw('ornament',0,0,.7);pop();}screenTrim('courseUI');
- // Restore the required All Lessons entry after the course artwork crop.
- buttonShell('All Lessons',721.5,35,141,49,k=>{
-  push();move(-49,0);rect(-6,-6,5,5,1,k.text);rect(2,-6,5,5,1,k.text);rect(-6,2,5,5,1,k.text);rect(2,2,5,5,1,k.text);pop();
-  softText('All Lessons',13,12.2,k.text,101)
- });
  tabIcons(1);txt('Ages 6–9  ·  Listen  •  Say  •  Play',461,56,12.2,'#5575b7',800);
  const {height:H,small:S,x:X,side:D,top:Y,sy:Sy}=lessonStyle
  const dragging=drag?.sliding, u=reduce?1:clamp((t-slid)/.53);
@@ -925,7 +933,9 @@ function courses(age){
    globe(i,x,y,h,q,i===slot?t-landed:t+2.06)
    if(tiny>0){
     draw('caption'+i,x,y+S*.5+19+5*(1-a),tiny,1,56,15)
-    draw('badge'+i,x+S*.37,y+S*.328,tiny,.77,24,24)
+    if(courseComplete[i])draw('badge0',x+S*.37,y+S*.328,tiny,.77,24,24)
+   }else if(i===k&&courseComplete[i]){
+    draw('badge0',x+h*.37,y+h*.328,1,.77,24,24)
    }
  }
  if(k>0)draw('chev',184,197,a,1,22,22,PI);if(k<3)draw('chev',738,197,a,1,22,22);
@@ -937,7 +947,8 @@ function courses(age){
  hit('Listen to globe',X,Y,220,224,()=>hear(slot))
  hit('Listen to example',572,208,248,44,()=>hear(slot))
  hit('Open lesson',572,266,248,50,()=>goto('play',slot))
- hit('All Lessons',721.5,35,141,49,()=>openModal('all'))
+ const mainCard=pcs.find(p=>p.i===k);if(mainCard)crystalAudioHit(k,mainCard.x,mainCard.y,mainCard.h,'Course crystal ')
+ hit('All Lessons',716,35,142,49,()=>openModal('all'))
  tabs(461)
 }
 function all(){
@@ -947,8 +958,8 @@ function all(){
  push();move(x,y+15*(1-s));shade(14,4);rect(-68,-99,136,208,23,sel?'#cedeff':'#deebfc');c.shadowColor='transparent';rect(-68,-102,136,208,23,grad(0,-100,0,108,'#e7f2ff','#ffffff','#f0f6ff'),sel?'#7291fe':'white',sel?2:1.3);
  globe(i,0,-55,110,sel?.45:0,t-mt);txt('Lesson '+(i+1),0,13,13.4,blue)
  p.lines.forEach((s,j)=>txt(s,0,34+j*17+(p.lines.length===2?0:8),15.7,ink))
- let ok=i<2;rect(-53,67,106,25,12.5,ok?'#d7f6ed':'#e2ecff');txt(p.state,0,79,12.5,ok?'#087868':blue);
- pop();hit('Choose lesson '+(i+1),x,226,141,222,()=>{closeModal();jump(i)})
+ let ok=courseComplete[i];rect(-53,67,106,25,12.5,ok?'#d7f6ed':'#e2ecff');txt(ok?'Completed':p.state,0,79,12.5,ok?'#087868':blue);
+ pop();hit('Choose lesson '+(i+1),x,226,141,222,()=>{closeModal();jump(i)});crystalAudioHit(i,x,y-55,110,'All lesson crystal ')
  }
 }
 function giftScreen(age){
@@ -992,18 +1003,23 @@ function lessonDone(){
  let pg=mode==='task'
  if(pg){done=Math.max(done,quest+1);if(done===3&&quest===2)goto('photo');else goto('task',Math.min(quest+1,2))}
  else if(modal==='game')closeModal()
- else goto('courses')
+ else {
+  courseComplete[ex]=true;
+  const next=courseComplete.findIndex((complete,i)=>i>ex&&!complete);
+  if(next>=0){goto('courses');jump(next)}else goto('courses')
+ }
 }
 function choose(j){
  if(pass)return;let correct=tests[ex][3]
  if(j===correct){pass=true;wrong=-1;began=t;sound('good');after(.24,()=>hear(ex))}
- else {wrong=j;miss=t;sound('tap')}
+ else {wrong=j;miss=t;sound('tap');errorTone()}
 }
 function question(isTask){
  let q=tests[ex],layerAge=modal?t-mt:t-entered
  let label=isTask?['Meet Sam','Make a card','Send a wish'][quest]:modal?'Word Games':'Lesson '+(ex+1)
  globe(ex,305,212,211,1,pass?t-began:layerAge)
  hit('Play sentence',305,212,240,240,()=>hear(ex))
+ crystalAudioHit(ex,305,212,211,'Crystal question ')
  if(isTask){
    txt('Christmas Quest',452,84,12.5,blue,900,'left')
    for(let j=0;j<3;j++){rect(454+j*42,103,34,6,3,j<quest||j===quest&&pass?'#1db299':j===quest?'#5e7bfb':'#d7e4ff')}
@@ -1018,6 +1034,7 @@ function question(isTask){
  }else{
   txt(q[0],453,193,21,ink,800,'left',280)
   let nudge=wrong!==-1?['Try saying “Hi!”','Sam is your friend.','Look at Dino’s red bow.','Look for Sam’s name.'][ex]:['Choose a greeting.','Sam is my…',isTask?'Pick a ribbon for Sam.':'Choose the matching bow.','Who is it for?'][ex]
+  if(wrong!==-1)rect(447,207,294,31,15.5,'#ffd9dc8a','#ffafb888',.8)
   txt(nudge,453,223,15.8,wrong!==-1?'#ba423e':'#44608d',800,'left',283)
   q[2].forEach((a,j)=>{
    let d=t-miss,x=516+j*143,y=282,dy=wrong===j&&d<.43?3*Math.sin(52*d)*(1-d/.43):0
@@ -1027,9 +1044,10 @@ function question(isTask){
   })
  }
 }
-function fmPreviewButton(x,y,active){
- let pulse=active?.5+.5*Math.sin(t*5.4):0;
+function crystalPlayButton(x,y,r,active){
+ let pulse=active?.5+.5*Math.sin(t*5.4):0,u=r/26;
  push();move(x,y);
+ size(u);
  // Glass control stays inside the globe and lets the artwork remain visible underneath.
  if(active){push();fade(.12+.14*pulse);circle(0,0,30,'#6cecff');pop()}
  shade(12,3,active?'#3273b52b':'#315caa24');
@@ -1043,6 +1061,10 @@ function fmPreviewButton(x,y,active){
    c.beginPath();c.arc(0,0,13.2,0,TAU);c.lineWidth=1;c.strokeStyle='#8ff3ffb8';c.stroke();
  }else path('M-5.3 -8L8.3 0L-5.3 8Z','#3158b8e8');
  pop();
+}
+function crystalAudioHit(i,x,y,h,label='Crystal audio '){
+ const g=globePlayGeometry(x,y,h);
+ hit(label+i,g.x,g.y,g.r*2.15,g.r*2.15,()=>{if(playing('s'+i))silence();else hear(i)})
 }
 function overlay(){
  let active=modal||mode,is=mode==='task',age=modal?t-mt:t-entered
@@ -1059,10 +1081,10 @@ function overlay(){
   txt(data[0],451,151,25,ink,900,'left');txt(data[1],452,201,19,ink,800,'left');txt(data[2],452,231,19,ink,800,'left')
   pill(565,301,story===2?'Finish':'Next page')
   hit('Story page',565,301,240,56,()=>{if(story===2)closeModal();else{story++;sound('move');landed=t}})
-  hit('Story voice',304,211,244,244,()=>hear(data[3]))
+  hit('Story voice',304,211,244,244,()=>hear(data[3]));crystalAudioHit(data[3],304,211,212,'Story crystal ')
  }else if(active==='fm'){
   let playingNow=playing('s'+fm)
-  globe(fm,305,211,212,1,t-landed);fmPreviewButton(382,290,playingNow);hit('FM preview',382,290,54,54,()=>{if(playingNow)silence();else hear(fm)});txt('Dino FM',446,103,25,ink,900,'left')
+  globe(fm,305,211,212,1,t-landed);txt('Dino FM',446,103,25,ink,900,'left')
   L.forEach((v,i)=>{
    let y=151+i*51,act=fm===i;
    rect(443,y-21,285,42,20,act?'#dce7ff':'#edf4ff')
@@ -1070,6 +1092,7 @@ function overlay(){
    if(act&&playingNow)wave(704,y,18,blue,4.2,2.4);else path('M699 '+(y-5)+'l9 5 -9 5Z',blue)
    hit('FM '+(i+1),585,y,289,48,()=>{if(i===fm&&playingNow)silence();else{fm=i;hear(fm)}})
   })
+  crystalAudioHit(fm,305,211,212,'FM crystal ')
  }else{
   let vip=active==='vip'
   if(vip)icon(8,303,213,181,-.12)
